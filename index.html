@@ -280,10 +280,12 @@
                 <input type="text" id="ledText" class="text-input" value="사랑해" maxlength="60" autocomplete="off" placeholder="사랑해">
                 <p class="hint led-symbols-label">Quick-insert symbols — tap to add:</p>
                 <div class="chip-row led-symbols" id="ledSymbols" role="group" aria-label="Quick-insert symbols">
+                  <button type="button" class="choice-chip led-symbol" data-symbol="❤️" aria-label="Add red heart">❤️</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="♥" aria-label="Add heart">♥</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="♡" aria-label="Add outline heart">♡</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="★" aria-label="Add star">★</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="☆" aria-label="Add outline star">☆</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="⭐" aria-label="Add gold star">⭐</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="✨" aria-label="Add sparkles">✨</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="👑" aria-label="Add crown">👑</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="🎀" aria-label="Add ribbon">🎀</button>
@@ -309,7 +311,7 @@
               </div>
 
               <div class="control-block">
-                <div class="block-head"><span class="step-num">2</span><h3>Neon colors <span class="opt-tag">Primary &amp; Accent</span></h3></div>
+                <div class="block-head"><span class="step-num">2</span><h3>Neon &amp; symbol colors <span class="opt-tag">Primary &amp; Accent</span></h3></div>
                 <p class="field-label">Primary</p>
                 <div class="swatch-row" id="ledColors" role="group" aria-label="Primary neon color">
                   <button type="button" class="color-swatch is-active" style="--sw:#ff5fa2" data-led-color="#ff5fa2" aria-label="Hot pink" aria-pressed="true"></button>
@@ -338,6 +340,19 @@
                     <span>Custom</span>
                   </label>
                 </div>
+                <p class="field-label" style="margin-top:12px">Symbol / Heart color</p>
+                <div class="swatch-row" id="ledSymbolColors" role="group" aria-label="Symbol and heart color">
+                  <button type="button" class="color-swatch is-active" style="--sw:#ff2e54" data-led-sym="#ff2e54" aria-label="Vivid red" aria-pressed="true"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ff6fb5" data-led-sym="#ff6fb5" aria-label="Pink" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#b06bff" data-led-sym="#b06bff" aria-label="Purple" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffc93c" data-led-sym="#ffc93c" aria-label="Gold" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffffff" data-led-sym="#ffffff" aria-label="White" aria-pressed="false"></button>
+                  <label class="color-custom" title="Custom symbol / heart color">
+                    <input type="color" id="ledSymbolCustom" value="#ff2e54" aria-label="Custom symbol and heart color">
+                    <span>Custom</span>
+                  </label>
+                </div>
+                <p class="hint">♥ ♡ ★ ☆ ❤️ glow in this color. ⭐ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡ keep their full emoji colors.</p>
               </div>
 
               <div class="control-block">
@@ -372,7 +387,7 @@
 
             <div class="stage-col">
               <div class="led-stage-card">
-                <div class="led-board" id="ledPreview" style="--led-color:#ff5fa2; --led-accent:#c084fc; --led-bg:#05020f;">
+                <div class="led-board" id="ledPreview" style="--led-color:#ff5fa2; --led-accent:#c084fc; --led-sym:#ff2e54; --led-bg:#05020f;">
                   <div class="led-viewport"><div class="led-text" id="ledPreviewText">사랑해</div></div>
                   <div class="led-scan" aria-hidden="true"></div>
                 </div>
@@ -501,7 +516,7 @@
 
   <!-- ===================== FULLSCREEN LED OVERLAY ===================== -->
   <div id="ledFullscreen" class="led-fullscreen" hidden>
-    <div class="led-board led-board-fs" id="ledFsBoard" style="--led-color:#ff5fa2; --led-accent:#c084fc; --led-bg:#05020f;">
+    <div class="led-board led-board-fs" id="ledFsBoard" style="--led-color:#ff5fa2; --led-accent:#c084fc; --led-sym:#ff2e54; --led-bg:#05020f;">
       <div class="led-viewport"><div class="led-text" id="ledFsText">사랑해</div></div>
       <div class="led-scan" aria-hidden="true"></div>
     </div>
