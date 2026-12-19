@@ -530,11 +530,15 @@ a { color: #ffc2e0; }
 }
 .led-board {
   position: relative; width: 100%; min-height: 190px; border-radius: 18px; overflow: hidden;
-  background: var(--led-bg, #05020f);
+  background-color: var(--led-bg, #05020f);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06) 0.75px, transparent 1.25px),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.055), transparent 72%);
+  background-size: 6px 6px, 100% 100%;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65), 0 22px 50px -24px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.58), 0 22px 50px -24px rgba(0, 0, 0, 0.9);
   display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 .led-viewport { position: relative; width: 100%; height: 140px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .led-text {
@@ -545,12 +549,47 @@ a { color: #ffc2e0; }
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 3px var(--led-color, #ff5fa2));
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.4), 0 0 4px var(--led-color, #ff5fa2);
 }
+.led-ch { display: inline; }
+.led-text .led-sym {
+  background-image: none;
+  -webkit-background-clip: border-box; background-clip: border-box;
+  -webkit-text-fill-color: var(--led-sym, #ff2e54);
+  color: var(--led-sym, #ff2e54);
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.4), 0 0 4px var(--led-sym, #ff2e54);
+}
+.led-text .led-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-weight: 400;
+  background-image: none;
+  -webkit-background-clip: border-box; background-clip: border-box;
+  -webkit-text-fill-color: initial;
+  color: initial;
+  text-shadow: none;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
+}
+.led-text .led-emoji-star { filter: drop-shadow(0 0 3px rgba(255, 208, 60, 0.85)); }
 .led-board.has-glow .led-text {
-  filter:
-    drop-shadow(0 0 4px var(--led-color, #ff5fa2)) drop-shadow(0 0 12px var(--led-color, #ff5fa2))
-    drop-shadow(0 0 28px var(--led-accent, #c084fc)) drop-shadow(0 0 56px var(--led-accent, #c084fc));
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 5px var(--led-color, #ff5fa2),
+    0 0 12px var(--led-color, #ff5fa2),
+    0 0 22px var(--led-accent, #c084fc);
+}
+.led-board.has-glow .led-text .led-sym {
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 5px var(--led-sym, #ff2e54),
+    0 0 12px var(--led-sym, #ff2e54),
+    0 0 20px var(--led-sym, #ff2e54);
+}
+.led-board.has-glow .led-text .led-emoji {
+  text-shadow: none;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+}
+.led-board.has-glow .led-text .led-emoji-star {
+  filter: drop-shadow(0 0 3px rgba(255, 208, 60, 0.95)) drop-shadow(0 0 10px rgba(255, 190, 40, 0.55));
 }
 .led-board.has-pulse .led-text { animation: ledPulse 1.15s ease-in-out infinite alternate; }
 @keyframes ledPulse {
@@ -561,9 +600,9 @@ a { color: #ffc2e0; }
 .led-board.is-scroll .led-text { position: absolute; left: 0; top: 50%; will-change: transform; }
 .led-scan {
   position: absolute; inset: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.3) 1px, transparent 1.6px);
-  background-size: 5px 5px;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+  background-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.26) 0.7px, transparent 1.15px);
+  background-size: 4px 4px;
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.42);
 }
 
 /* Fullscreen LED overlay */
