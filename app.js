@@ -1688,6 +1688,54 @@
   /* =====================================================
      TOOL 2B — CONCERT LED SIGN
      ===================================================== */
+
+  /* ---------- LED symbol helpers (hearts / stars keep their own vivid color) ---------- */
+  const LED_MONO_SYMBOLS = new Set(Array.from('♥♡★☆✦✧❤♪♫♩♬❀✿'));
+  const LED_EMOJI_RE = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})+$/u;
+
+  function ledGraphemes(str) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      try {
+        const seg = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+        return Array.from(seg.segment(str), (s) => s.segment);
+      } catch (e) { /* fall through to code points */ }
+    }
+    return Array.from(str);
+  }
+
+  function ledSymbolKind(g) {
+    const base = g.replace(/[\uFE0E\uFE0F]/g, '');
+    if (!base) return 'text';
+    if (LED_MONO_SYMBOLS.has(base)) return 'mono';
+    if (LED_EMOJI_RE.test(base)) return 'emoji';
+    return 'text';
+  }
+
+  function renderLedText(el, str) {
+    el.textContent = '';
+    const text = str == null || str === '' ? ' ' : String(str);
+    let run = '';
+    const flush = () => {
+      if (run) { el.appendChild(document.createTextNode(run)); run = ''; }
+    };
+    ledGraphemes(text).forEach((g) => {
+      const kind = ledSymbolKind(g);
+      if (kind === 'text') { run += g; return; }
+      flush();
+      const span = document.createElement('span');
+      if (kind === 'mono') {
+        // Force text presentation (VS15) so the glyph takes the symbol color instead of a fixed emoji color.
+        span.className = 'led-sym';
+        span.textContent = g.replace(/[\uFE0E\uFE0F]/g, '') + '\uFE0E';
+      } else {
+        span.className = 'led-emoji' + (/[⭐🌟]/u.test(g) ? ' led-emoji-star' : '');
+        span.textContent = g;
+      }
+      el.appendChild(span);
+    });
+    flush();
+  }
+
   function initLed() {
     const previewBoard = $('#ledPreview');
     if (!previewBoard) return;
@@ -1697,7 +1745,7 @@
     const fsText = $('#ledFsText');
     const textInput = $('#ledText');
 
-    const state = { text: '사랑해', color: '#ff5fa2', accent: '#c084fc', bg: '#05020f', glow: true, pulse: false, scroll: false, fontId: 'black' };
+    const state = { text: '사랑해', color: '#ff5fa2', accent: '#c084fc', sym: '#ff2e54', bg: '#05020f', glow: true, pulse: false, scroll: false, fontId: 'black' };
 
     const ledRaf = { id: null, last: 0 };
     const offsets = new Map();
@@ -1738,12 +1786,24 @@
     }
 
     function measureTextWidth(text) {
-      // width of the text at font-size 100px using canvas metrics
+      // width of the text at font-size 100px using canvas metrics (emoji use the emoji font, so measure them separately)
       const c = measureTextWidth.canvas || (measureTextWidth.canvas = document.createElement('canvas'));
       const mctx = c.getContext('2d');
       const fs = fontStyle(state.fontId);
-      mctx.font = fs.weight + ' 100px ' + fs.stack;
-      return mctx.measureText(text || ' ').width;
+      const emojiFont = '400 100px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      const textFont = fs.weight + ' 100px ' + fs.stack;
+      let width = 0;
+      ledGraphemes(String(text || ' ')).forEach((g) => {
+        const kind = ledSymbolKind(g);
+        if (kind === 'emoji') {
+          mctx.font = emojiFont;
+          width += mctx.measureText(g).width;
+        } else {
+          mctx.font = textFont;
+          width += mctx.measureText(kind === 'mono' ? g.replace(/[\uFE0E\uFE0F]/g, '') : g).width;
+        }
+      });
+      return Math.max(1, width);
     }
 
     function layout() {
@@ -1762,7 +1822,7 @@
           offsets.set(text, W + 12);
           text.style.transform = 'translate(' + (W + 12) + 'px, -50%)';
         } else {
-          const per100 = Math.max(1, measureTextWidth(text.textContent || ' '));
+          const per100 = Math.max(1, measureTextWidth(state.text || ' '));
           const byWidth = (W * 0.9) / (per100 / 100);
           const fs = Math.max(16, Math.min(H * 0.58, byWidth));
           text.style.fontSize = fs + 'px';
@@ -1776,13 +1836,14 @@
       ledItems().forEach(({ board, text }) => {
         board.style.setProperty('--led-color', state.color);
         board.style.setProperty('--led-accent', state.accent);
+        board.style.setProperty('--led-sym', state.sym);
         board.style.setProperty('--led-bg', state.bg);
         board.style.setProperty('--led-font', fs.stack);
         board.style.setProperty('--led-weight', String(fs.weight));
         board.classList.toggle('has-glow', state.glow);
         board.classList.toggle('has-pulse', state.pulse);
         board.classList.toggle('is-scroll', state.scroll);
-        text.textContent = state.text || ' ';
+        renderLedText(text, state.text || ' ');
       });
       layout();
     }
@@ -1880,6 +1941,22 @@
     }
     accentBtns.forEach((b) => b.addEventListener('click', () => setAccent(b.dataset.ledAccent)));
     accentCustom.addEventListener('input', () => setAccent(accentCustom.value));
+
+    // symbol / heart color swatches
+    const symBtns = $$('#ledSymbolColors .color-swatch');
+    const symCustom = $('#ledSymbolCustom');
+    function setSym(c) {
+      state.sym = c;
+      if (symCustom) symCustom.value = c;
+      symBtns.forEach((b) => {
+        const on = b.dataset.ledSym.toLowerCase() === c.toLowerCase();
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    }
+    symBtns.forEach((b) => b.addEventListener('click', () => setSym(b.dataset.ledSym)));
+    if (symCustom) symCustom.addEventListener('input', () => setSym(symCustom.value));
 
     // font style
     const ledFontBtns = buildFontButtons($('#ledFonts'), (f, btn) => {
