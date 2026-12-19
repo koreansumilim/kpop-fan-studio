@@ -7,6 +7,6 @@
    - goalLabel: short line shown on the support cards.
    ========================================================= */
 window.KPOP_FAN_STUDIO_CONFIG = {
-  kofiUrl: "",
+  kofiUrl: "https://ko-fi.com/seoullocallab",
   goalLabel: "Keep K-Pop Fan Studio 100% Free & Ad-Free"
 };
