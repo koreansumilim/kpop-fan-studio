@@ -19,7 +19,7 @@ Photocard deco, Korean fan letters, concert LED signs and Hangul name lockscreen
 ### 💌 Korean Fan Letter & Concert LED Board
 - **Fan Letter Generator**: pick occasion (Comeback, Birthday, Concert, Daily Support, Thank You) + tone (Sweet, Respectful, Playful) + bias nickname → 3 natural Korean messages ready for Weverse/Bubble, each with romanization and English meaning, plus **Copy Korean** / **Copy all**.
 - Korean particles (이/가, 은/는, 을/를, 아/야) adapt automatically to the nickname's final syllable.
-- **Concert LED Sign Mode**: custom text or preset cheering phrases, **quick-insert symbol buttons** (`♥ ♡ ★ ☆ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡`) right under the sign text input, **Primary & Accent** neon color pickers, background colors, Glow / Pulse / Scroll toggles, 5 font styles, and **Fullscreen LED Mode** for concerts (portrait or landscape).
+- **Concert LED Sign Mode**: custom text or preset cheering phrases, **quick-insert symbol buttons** (`❤️ ♥ ♡ ★ ☆ ⭐ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡`) right under the sign text input, **Primary & Accent** neon color pickers plus a **Symbol / Heart color** picker (default vivid red `#FF2E54`; Red, Pink, Purple, Gold, White + custom) so `❤️ ♥ ♡ ★ ☆` pop vividly while emoji such as `⭐ ✨` keep their full colors, crisp neon text with finer LED dot-matrix, background colors, Glow / Pulse / Scroll toggles, 5 font styles, and **Fullscreen LED Mode** for concerts (portrait or landscape).
 
 ### ✨ Bias Color & Hangul Name Lockscreen
 - Type an English name → smart client-side Hangul transliteration (editable), choose a Hangul vibe phrase, pick a fandom-inspired color duo, and get a live 9:16 lockscreen preview → **Download Lockscreen PNG** (1080 × 1920).
