@@ -99,7 +99,20 @@
                   <input type="range" id="pcZoom" min="100" max="220" value="100">
                   <span class="range-val" id="pcZoomVal">100%</span>
                 </label>
+                <button type="button" class="btn btn-mini btn-ghost btn-block" id="pcUsePreset" hidden>🖼️ Use Preset Background</button>
                 <p class="hint">Tip: drag the photo on the card to reposition it.</p>
+              </div>
+              <div class="bg-select">
+                <p class="field-label">Background mode · preset backgrounds</p>
+                <div class="bg-grid" id="pcBackgrounds" role="group" aria-label="Preset background">
+                  <button type="button" class="bg-option is-active" data-bg="aurora" aria-pressed="true"><span class="bg-swatch bg-aurora" aria-hidden="true"></span><span>Dreamy Aurora</span></button>
+                  <button type="button" class="bg-option" data-bg="starry" aria-pressed="false"><span class="bg-swatch bg-starry" aria-hidden="true"></span><span>Starry Night</span></button>
+                  <button type="button" class="bg-option" data-bg="checkered" aria-pressed="false"><span class="bg-swatch bg-checkered" aria-hidden="true"></span><span>Pastel Checkered</span></button>
+                  <button type="button" class="bg-option" data-bg="sunset" aria-pressed="false"><span class="bg-swatch bg-sunset" aria-hidden="true"></span><span>Y2K Sunset</span></button>
+                  <button type="button" class="bg-option" data-bg="clouds" aria-pressed="false"><span class="bg-swatch bg-clouds" aria-hidden="true"></span><span>Soft Clouds</span></button>
+                  <button type="button" class="bg-option" data-bg="bias" aria-pressed="false"><span class="bg-swatch bg-bias" id="pcBgBiasSwatch" aria-hidden="true"></span><span>Minimal Bias Color</span></button>
+                </div>
+                <p class="hint" id="pcBgHint">No photo? Pick a preset background. A photo you upload renders on top — switch back with “Use Preset Background”.</p>
               </div>
               <div class="privacy-note">🔒 100% Private: Your photos stay on your device and are never uploaded.</div>
             </div>
@@ -265,6 +278,21 @@
                 <div class="block-head"><span class="step-num">1</span><h3>Your sign text</h3></div>
                 <label class="field-label" for="ledText">Type Hangul, English or anything</label>
                 <input type="text" id="ledText" class="text-input" value="사랑해" maxlength="60" autocomplete="off" placeholder="사랑해">
+                <p class="hint led-symbols-label">Quick-insert symbols — tap to add:</p>
+                <div class="chip-row led-symbols" id="ledSymbols" role="group" aria-label="Quick-insert symbols">
+                  <button type="button" class="choice-chip led-symbol" data-symbol="♥" aria-label="Add heart">♥</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="♡" aria-label="Add outline heart">♡</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="★" aria-label="Add star">★</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="☆" aria-label="Add outline star">☆</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="✨" aria-label="Add sparkles">✨</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="👑" aria-label="Add crown">👑</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🎀" aria-label="Add ribbon">🎀</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🔥" aria-label="Add fire">🔥</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🫶" aria-label="Add heart hands">🫶</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="💜" aria-label="Add purple heart">💜</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🩷" aria-label="Add pink heart">🩷</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="⚡" aria-label="Add lightning">⚡</button>
+                </div>
                 <p class="hint">Or pick a cheering phrase:</p>
                 <div class="chip-row" id="ledPresets" role="group" aria-label="Preset cheering phrases">
                   <button type="button" class="choice-chip led-preset" data-text="사랑해">사랑해</button>
