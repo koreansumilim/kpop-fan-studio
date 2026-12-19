@@ -289,6 +289,31 @@ a { color: #ffc2e0; }
 
 .upload-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* Preset background selector (Photocard) */
+.bg-select { margin-top: 12px; }
+.bg-select .field-label { margin: 0 0 7px; }
+.bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.bg-option {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 6px 9px; border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035); border: 1.5px solid var(--border);
+  color: var(--muted); font-size: 0.72rem; font-weight: 700; line-height: 1.2; text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.bg-option:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
+.bg-option.is-active { border-color: #ff8dc0; background: rgba(255, 95, 162, 0.12); color: #fff; box-shadow: 0 0 0 3px rgba(255, 95, 162, 0.14); }
+.bg-swatch {
+  width: 100%; height: 46px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 5px 12px -6px rgba(0, 0, 0, 0.7);
+}
+.bg-aurora { background: linear-gradient(160deg, #070520 0%, #171040 38%, #2f7d86 62%, #6fffc8 78%, #b07cff 90%, #ff8fd6 100%); }
+.bg-starry { background: radial-gradient(circle at 72% 22%, #fff3bf 0 9%, transparent 10%), radial-gradient(circle at 22% 30%, #fff 0 2%, transparent 3%), radial-gradient(circle at 48% 14%, #fff 0 1.5%, transparent 2.5%), linear-gradient(180deg, #050418 0%, #141039 62%, #241a5c 100%); }
+.bg-checkered { background: conic-gradient(#ffd1e8 25%, #fff4fa 0 50%, #f3e6ff 0 75%, #fff4fa 0) 0 0 / 16px 16px; }
+.bg-sunset { background: linear-gradient(180deg, #1b0a45 0%, #5c1d86 28%, #e04a8c 50%, #ff8f6b 62%, #ffcb6b 70%, #2a0b52 71%, #0e0526 100%); }
+.bg-clouds { background: linear-gradient(180deg, #a8dcff 0%, #d8ecff 44%, #ffe3f1 76%, #fff3d6 100%); }
+.bg-bias { background: linear-gradient(135deg, #7b2cbf, #c77dff); }
+
 /* Frames */
 .frame-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; }
 .frame-option {
@@ -333,6 +358,14 @@ a { color: #ffc2e0; }
 .phrase-none .ko { font-family: var(--font); font-size: 0.85rem; color: var(--muted); }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.led-symbols-label { margin: 10px 0 6px; }
+.led-symbols { margin-bottom: 10px; }
+.led-symbol {
+  min-width: 42px; height: 42px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; line-height: 1;
+}
+.led-symbol:active { transform: scale(0.94); }
 .choice-chip {
   padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--border);
   background: rgba(255, 255, 255, 0.035); color: var(--muted); font-size: 0.82rem; font-weight: 700;
