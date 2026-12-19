@@ -393,6 +393,7 @@
       img: null, imgUrl: '', imgName: '',
       zoom: 1, panX: 0, panY: 0,
       frame: 'holographic',
+      bgPreset: 'aurora', photoActive: false,
       stickers: { heart: false, star: false, ribbon: false, crown: false, sparkles: false, wings: false },
       pos: {},
       phrase: null,
@@ -506,10 +507,229 @@
       }
     }
 
+    /* ---------- preset backgrounds (built-in Canvas art) ---------- */
+    function bgRand(i) {
+      const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function drawPresetBackground(r) {
+      const preset = state.bgPreset || 'aurora';
+      const cx = r.x + r.w / 2;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+
+      if (preset === 'aurora') {
+        const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+        g.addColorStop(0, '#070520'); g.addColorStop(0.45, '#171040'); g.addColorStop(0.78, '#2a1a5c'); g.addColorStop(1, '#1b1147');
+        ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+        for (let i = 0; i < 46; i++) {
+          const x = r.x + bgRand(i * 3 + 1) * r.w;
+          const y = r.y + bgRand(i * 3 + 2) * r.h * 0.62;
+          const rr = 1.2 + bgRand(i * 3 + 3) * 2.2;
+          ctx.globalAlpha = 0.35 + bgRand(i + 7) * 0.55;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        const bands = [
+          { c: 'rgba(95,255,196,0.5)', h: 0.30, amp: 46, f: 1.1, ph: 0.2, span: 0.42 },
+          { c: 'rgba(107,230,255,0.42)', h: 0.38, amp: 58, f: 0.9, ph: 1.4, span: 0.46 },
+          { c: 'rgba(176,124,255,0.44)', h: 0.46, amp: 52, f: 1.25, ph: 2.3, span: 0.50 },
+          { c: 'rgba(255,143,214,0.32)', h: 0.54, amp: 40, f: 1.5, ph: 3.1, span: 0.44 }
+        ];
+        bands.forEach((b, i) => {
+          const baseY = r.y + r.h * b.h;
+          ctx.beginPath();
+          ctx.moveTo(r.x, baseY);
+          for (let x = 0; x <= r.w; x += 16) {
+            const t = x / r.w;
+            const y = baseY + Math.sin(t * Math.PI * b.f * 2 + b.ph) * b.amp + Math.sin(t * Math.PI * 3.1 + i * 1.7) * 25;
+            ctx.lineTo(r.x + x, y);
+          }
+          for (let x = r.w; x >= 0; x -= 16) {
+            const t = x / r.w;
+            const y = baseY + r.h * b.span * (0.55 + 0.45 * Math.sin(t * Math.PI * 1.3 + i));
+            ctx.lineTo(r.x + x, y);
+          }
+          ctx.closePath();
+          const bg2 = ctx.createLinearGradient(0, baseY - b.amp, 0, baseY + r.h * b.span);
+          bg2.addColorStop(0, b.c); bg2.addColorStop(1, 'rgba(10,8,40,0)');
+          ctx.fillStyle = bg2; ctx.fill();
+        });
+        const hg = ctx.createRadialGradient(cx, r.y + r.h * 0.86, 20, cx, r.y + r.h * 0.86, r.w * 0.7);
+        hg.addColorStop(0, hexToRgba(state.accent, 0.3)); hg.addColorStop(1, hexToRgba(state.accent, 0));
+        ctx.fillStyle = hg; ctx.fillRect(r.x, r.y, r.w, r.h);
+        [[0.16, 0.2, 13], [0.8, 0.16, 16], [0.5, 0.14, 10], [0.88, 0.52, 12], [0.1, 0.6, 11]].forEach(([ux, uy, s]) =>
+          drawSparkle(ctx, r.x + r.w * ux, r.y + r.h * uy, s, '#ffffff', 0.9));
+        ctx.beginPath(); ctx.moveTo(r.x, r.y + r.h);
+        for (let x = 0; x <= r.w; x += 20) {
+          const t = x / r.w;
+          ctx.lineTo(r.x + x, r.y + r.h * 0.92 - Math.sin(t * Math.PI * 1.2 + 0.4) * 26);
+        }
+        ctx.lineTo(r.x + r.w, r.y + r.h); ctx.closePath();
+        ctx.fillStyle = 'rgba(8,6,30,0.72)'; ctx.fill();
+      } else if (preset === 'starry') {
+        const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+        g.addColorStop(0, '#050418'); g.addColorStop(0.55, '#141039'); g.addColorStop(1, '#241a5c');
+        ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const ng = ctx.createRadialGradient(r.x + r.w * 0.72, r.y + r.h * 0.3, 10, r.x + r.w * 0.72, r.y + r.h * 0.3, r.w * 0.62);
+        ng.addColorStop(0, hexToRgba(state.accent, 0.28)); ng.addColorStop(1, hexToRgba(state.accent, 0));
+        ctx.fillStyle = ng; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const ng2 = ctx.createRadialGradient(r.x + r.w * 0.2, r.y + r.h * 0.52, 10, r.x + r.w * 0.2, r.y + r.h * 0.52, r.w * 0.5);
+        ng2.addColorStop(0, hexToRgba(state.primary, 0.26)); ng2.addColorStop(1, hexToRgba(state.primary, 0));
+        ctx.fillStyle = ng2; ctx.fillRect(r.x, r.y, r.w, r.h);
+        for (let i = 0; i < 140; i++) {
+          const x = r.x + bgRand(i * 4 + 11) * r.w;
+          const y = r.y + bgRand(i * 4 + 12) * r.h * 0.86;
+          const rr = 0.9 + bgRand(i * 4 + 13) * 2.4;
+          ctx.globalAlpha = 0.3 + bgRand(i * 4 + 14) * 0.7;
+          ctx.fillStyle = i % 9 === 0 ? '#ffe9a8' : '#ffffff';
+          ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        [[0.15, 0.22, 15], [0.78, 0.14, 12], [0.42, 0.08, 9], [0.86, 0.5, 13], [0.25, 0.68, 10], [0.6, 0.42, 8]].forEach(([ux, uy, s], i) =>
+          drawSparkle(ctx, r.x + r.w * ux, r.y + r.h * uy, s, i % 2 ? '#fff3bf' : '#ffffff', 0.95));
+        const mx = r.x + r.w * 0.72, my = r.y + r.h * 0.2, mr = 78;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.arc(mx + 34, my - 18, mr * 0.88, 0, Math.PI * 2);
+        const mg = ctx.createLinearGradient(mx - mr, my - mr, mx + mr, my + mr);
+        mg.addColorStop(0, '#fffbe6'); mg.addColorStop(1, '#ffe08a');
+        ctx.fillStyle = mg; ctx.fill('evenodd');
+        const sx1 = r.x + r.w * 0.3, sy1 = r.y + r.h * 0.26, sx2 = r.x + r.w * 0.52, sy2 = r.y + r.h * 0.37;
+        const sg = ctx.createLinearGradient(sx1, sy1, sx2, sy2);
+        sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(255,255,255,0.95)');
+        ctx.strokeStyle = sg; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx1, sy1); ctx.lineTo(sx2, sy2); ctx.stroke();
+        drawSparkle(ctx, sx2, sy2, 9, '#ffffff', 1);
+        ctx.beginPath(); ctx.moveTo(r.x, r.y + r.h);
+        for (let x = 0; x <= r.w; x += 16) {
+          const t = x / r.w;
+          ctx.lineTo(r.x + x, r.y + r.h * 0.9 - Math.sin(t * Math.PI * 1.4 + 0.6) * 30 - Math.sin(t * 9) * 8);
+        }
+        ctx.lineTo(r.x + r.w, r.y + r.h); ctx.closePath();
+        ctx.fillStyle = 'rgba(5,4,24,0.82)'; ctx.fill();
+      } else if (preset === 'checkered') {
+        ctx.fillStyle = '#fff4fa'; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const S = 64;
+        for (let row = 0; row * S < r.h + S; row++) {
+          for (let col = 0; col * S < r.w + S; col++) {
+            if ((row + col) % 2 === 0) {
+              ctx.fillStyle = 'rgba(255,143,179,0.3)';
+              ctx.fillRect(r.x + col * S, r.y + row * S, S, S);
+            }
+          }
+        }
+        ctx.fillStyle = 'rgba(214,180,255,0.2)';
+        for (let y = r.y; y < r.y + r.h; y += S) ctx.fillRect(r.x, y, r.w, S / 2);
+        for (let x = r.x; x < r.x + r.w; x += S) ctx.fillRect(x, r.y, S / 2, r.h);
+        const g = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
+        g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,225,241,0.45)');
+        ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const ag = ctx.createRadialGradient(r.x + r.w * 0.85, r.y + r.h * 0.14, 10, r.x + r.w * 0.85, r.y + r.h * 0.14, r.w * 0.7);
+        ag.addColorStop(0, hexToRgba(state.accent, 0.35)); ag.addColorStop(1, hexToRgba(state.accent, 0));
+        ctx.fillStyle = ag; ctx.fillRect(r.x, r.y, r.w, r.h);
+        [[0.16, 0.22, 15, '#ffffff'], [0.82, 0.2, 18, '#ffffff'], [0.24, 0.78, 13, '#ffd1e8'], [0.78, 0.82, 15, '#e3d4ff'], [0.5, 0.5, 11, '#ffffff']].forEach(([ux, uy, s, c]) =>
+          drawSparkle(ctx, r.x + r.w * ux, r.y + r.h * uy, s, c, 0.95));
+      } else if (preset === 'sunset') {
+        const sky = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+        sky.addColorStop(0, '#1b0a45'); sky.addColorStop(0.28, '#5c1d86'); sky.addColorStop(0.5, '#e04a8c'); sky.addColorStop(0.62, '#ff8f6b'); sky.addColorStop(0.68, '#ffcb6b');
+        const hy = r.y + r.h * 0.66;
+        sky.addColorStop(0.7, '#2a0b52'); sky.addColorStop(1, '#0e0526');
+        ctx.fillStyle = sky; ctx.fillRect(r.x, r.y, r.w, r.h);
+        for (let i = 0; i < 26; i++) {
+          const x = r.x + bgRand(i * 5 + 31) * r.w;
+          const y = r.y + bgRand(i * 5 + 32) * r.h * 0.34;
+          ctx.globalAlpha = 0.3 + bgRand(i + 21) * 0.5; ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x, y, 1 + bgRand(i + 5) * 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        const sx = cx, sy = r.y + r.h * 0.5, sr = Math.min(r.w * 0.34, r.h * 0.22);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.clip();
+        const sunG = ctx.createLinearGradient(0, sy - sr, 0, sy + sr);
+        sunG.addColorStop(0, '#fff3a8'); sunG.addColorStop(0.45, '#ffb86b'); sunG.addColorStop(1, '#ff3d8f');
+        ctx.fillStyle = sunG; ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+        ctx.fillStyle = sky;
+        for (let i = 0; i < 7; i++) {
+          const gy = sy + sr * 0.16 + i * sr * 0.135;
+          ctx.fillRect(sx - sr, gy, sr * 2, 3 + i * 2.2);
+        }
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath(); ctx.rect(r.x, hy, r.w, r.y + r.h - hy); ctx.clip();
+        const fg = ctx.createLinearGradient(0, hy, 0, r.y + r.h);
+        fg.addColorStop(0, 'rgba(42,11,82,0.35)'); fg.addColorStop(1, 'rgba(10,4,28,0.9)');
+        ctx.fillStyle = fg; ctx.fillRect(r.x, hy, r.w, r.y + r.h - hy);
+        ctx.strokeStyle = 'rgba(255,95,162,0.75)'; ctx.lineWidth = 2.5;
+        for (let i = 0; i < 8; i++) {
+          const t = i / 7;
+          const y = hy + (r.y + r.h - hy) * Math.pow(t, 1.9);
+          ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(77,225,255,0.62)';
+        for (let i = -9; i <= 9; i++) {
+          const bx = cx + i * (r.w / 12);
+          const tx = cx + i * (r.w / 46);
+          ctx.beginPath(); ctx.moveTo(tx, hy); ctx.lineTo(bx, r.y + r.h); ctx.stroke();
+        }
+        ctx.restore();
+        const hgl = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
+        hgl.addColorStop(0, 'rgba(255,203,107,0)'); hgl.addColorStop(0.5, 'rgba(255,203,107,0.8)'); hgl.addColorStop(1, 'rgba(255,203,107,0)');
+        ctx.fillStyle = hgl; ctx.fillRect(r.x, hy - 2, r.w, 4);
+        [[0.16, 0.2, 13, '#fff3bf'], [0.82, 0.16, 15, '#ffffff'], [0.3, 0.34, 9, '#ffffff'], [0.74, 0.3, 10, '#ffe9a8']].forEach(([ux, uy, s, c]) =>
+          drawSparkle(ctx, r.x + r.w * ux, r.y + r.h * uy, s, c, 0.95));
+      } else if (preset === 'clouds') {
+        const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+        g.addColorStop(0, '#a8dcff'); g.addColorStop(0.45, '#d8ecff'); g.addColorStop(0.75, '#ffe3f1'); g.addColorStop(1, '#fff3d6');
+        ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const sg = ctx.createRadialGradient(r.x + r.w * 0.8, r.y + r.h * 0.12, 10, r.x + r.w * 0.8, r.y + r.h * 0.12, r.w * 0.5);
+        sg.addColorStop(0, 'rgba(255,248,214,0.9)'); sg.addColorStop(1, 'rgba(255,248,214,0)');
+        ctx.fillStyle = sg; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const clouds = [[0.2, 0.18, 1.0, 0.95], [0.78, 0.3, 1.25, 0.92], [0.35, 0.5, 1.45, 0.9], [0.85, 0.62, 0.95, 0.88], [0.15, 0.76, 1.3, 0.9], [0.55, 0.9, 1.5, 0.86]];
+        clouds.forEach(([ux, uy, s, a], idx) => {
+          const bx = r.x + r.w * ux, by = r.y + r.h * uy, base = 56 * s;
+          ctx.save();
+          ctx.shadowColor = 'rgba(255,255,255,0.85)'; ctx.shadowBlur = 44;
+          ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
+          [[-1.25, 0.28, 0.62], [-0.55, -0.2, 0.82], [0.25, -0.34, 0.96], [0.95, -0.08, 0.74], [1.5, 0.3, 0.56], [0, 0.32, 0.95]].forEach(([dx, dy, rr]) => {
+            ctx.beginPath(); ctx.arc(bx + dx * base, by + dy * base, rr * base, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+          ctx.save();
+          ctx.globalAlpha = 0.25 + (idx % 3) * 0.05;
+          ctx.fillStyle = idx % 2 ? '#ffc7e1' : '#c9c4ff';
+          ctx.beginPath(); ctx.ellipse(bx + 0.1 * base, by + 0.62 * base, base * 1.55, base * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        [[0.12, 0.14, 14, '#ffffff'], [0.86, 0.12, 12, '#ffffff'], [0.48, 0.34, 10, '#ffffff'], [0.72, 0.5, 13, '#fff3bf'], [0.28, 0.62, 10, '#ffffff']].forEach(([ux, uy, s, c]) =>
+          drawSparkle(ctx, r.x + r.w * ux, r.y + r.h * uy, s, c, 0.95));
+      } else {
+        // minimal bias color — built from the selected Primary & Accent colors
+        const g = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
+        g.addColorStop(0, state.primary); g.addColorStop(1, state.accent);
+        ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const lg = ctx.createRadialGradient(r.x + r.w * 0.25, r.y + r.h * 0.18, 10, r.x + r.w * 0.25, r.y + r.h * 0.18, r.w * 0.9);
+        lg.addColorStop(0, 'rgba(255,255,255,0.38)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = lg; ctx.fillRect(r.x, r.y, r.w, r.h);
+        const dg = ctx.createLinearGradient(0, r.y + r.h * 0.55, 0, r.y + r.h);
+        dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(0,0,0,0.28)');
+        ctx.fillStyle = dg; ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(r.x + r.w * 0.5, r.y + r.h * 0.44, r.w * 0.32, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(r.x + r.w * 0.5, r.y + r.h * 0.44, r.w * 0.42, 0, Math.PI * 2); ctx.stroke();
+        [[0.18, 0.2, 16], [0.82, 0.18, 13], [0.72, 0.74, 11], [0.2, 0.78, 12], [0.5, 0.14, 9]].forEach(([ux, uy, s]) =>
+          drawSparkle(ctx, r.x + r.w * ux, r.y + r.h * uy, s, '#ffffff', 0.9));
+      }
+      ctx.restore();
+    }
+
     /* ---------- photo ---------- */
     function drawPhoto(f) {
       const r = f.rect;
-      if (state.img) {
+      if (state.img && state.photoActive) {
         const img = state.img;
         const baseScale = Math.max(r.w / img.naturalWidth, r.h / img.naturalHeight);
         const scale = baseScale * state.zoom;
@@ -522,27 +742,7 @@
         ctx.fillRect(r.x, r.y, r.w, r.h);
         ctx.drawImage(img, dx, dy, dw, dh);
       } else {
-        const g = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
-        g.addColorStop(0, '#3b2a6e'); g.addColorStop(0.5, '#5b3a8a'); g.addColorStop(1, '#2b4a7a');
-        ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
-        const b1 = ctx.createRadialGradient(r.x + r.w * 0.2, r.y + r.h * 0.2, 0, r.x + r.w * 0.2, r.y + r.h * 0.2, r.w * 0.7);
-        b1.addColorStop(0, 'rgba(255,95,162,0.35)'); b1.addColorStop(1, 'rgba(255,95,162,0)');
-        ctx.fillStyle = b1; ctx.fillRect(r.x, r.y, r.w, r.h);
-        const b2 = ctx.createRadialGradient(r.x + r.w * 0.85, r.y + r.h * 0.8, 0, r.x + r.w * 0.85, r.y + r.h * 0.8, r.w * 0.8);
-        b2.addColorStop(0, 'rgba(56,189,248,0.32)'); b2.addColorStop(1, 'rgba(56,189,248,0)');
-        ctx.fillStyle = b2; ctx.fillRect(r.x, r.y, r.w, r.h);
-
-        drawSparkle(ctx, r.x + r.w / 2, r.y + r.h * 0.4, 76, '#ffffff', 0.95);
-        drawSparkle(ctx, r.x + r.w / 2 + 92, r.y + r.h * 0.34, 22, '#ffe9a8', 0.9);
-        drawSparkle(ctx, r.x + r.w / 2 - 104, r.y + r.h * 0.45, 16, '#ffd1e8', 0.9);
-
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(255,255,255,0.96)';
-        ctx.font = '800 38px ' + UI_FONT;
-        ctx.fillText('Your photo here', r.x + r.w / 2, r.y + r.h * 0.55);
-        ctx.fillStyle = 'rgba(255,255,255,0.72)';
-        ctx.font = '600 22px ' + UI_FONT;
-        ctx.fillText('Upload a photo — it never leaves your device', r.x + r.w / 2, r.y + r.h * 0.55 + 46);
+        drawPresetBackground(r);
       }
     }
 
@@ -904,11 +1104,13 @@
         state.zoom = 1;
         state.panX = 0;
         state.panY = 0;
+        state.photoActive = true;
         zoomInput.value = '100';
         zoomVal.textContent = '100%';
         fileNameEl.textContent = state.imgName;
         dropzone.hidden = true;
         loadedBox.hidden = false;
+        syncBgUI();
         render();
         showToast('Photo loaded — 100% on your device 🔒');
       };
@@ -923,12 +1125,52 @@
       if (state.imgUrl) URL.revokeObjectURL(state.imgUrl);
       state.img = null; state.imgUrl = ''; state.imgName = '';
       state.zoom = 1; state.panX = 0; state.panY = 0;
+      state.photoActive = false;
       zoomInput.value = '100'; zoomVal.textContent = '100%';
       fileInput.value = '';
       dropzone.hidden = false;
       loadedBox.hidden = true;
+      syncBgUI();
       render();
     }
+
+    // background mode: preset backgrounds + toggle between photo and preset
+    const bgBtns = $$('#pcBackgrounds .bg-option');
+    const usePresetBtn = $('#pcUsePreset');
+    const bgHint = $('#pcBgHint');
+    const bgBiasSwatch = $('#pcBgBiasSwatch');
+    function syncBgUI() {
+      bgBtns.forEach((b) => {
+        const on = b.dataset.bg === state.bgPreset;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (usePresetBtn) {
+        usePresetBtn.hidden = !state.img;
+        usePresetBtn.textContent = state.photoActive ? '🖼️ Use Preset Background' : '📸 Use My Photo';
+        usePresetBtn.setAttribute('aria-pressed', state.photoActive ? 'false' : 'true');
+      }
+      if (bgHint) {
+        if (state.img && state.photoActive) bgHint.textContent = 'Your photo renders on top of the preset background. Click “Use Preset Background” to switch back.';
+        else if (state.img) bgHint.textContent = 'Showing preset background — click “Use My Photo” to bring your photo back, or pick another preset.';
+        else bgHint.textContent = 'No photo? Pick a preset background. A photo you upload renders on top — switch back with “Use Preset Background”.';
+      }
+    }
+    bgBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.bgPreset = btn.dataset.bg;
+        if (state.img) state.photoActive = false;
+        syncBgUI();
+        render();
+      });
+    });
+    if (usePresetBtn) usePresetBtn.addEventListener('click', () => {
+      if (!state.img) return;
+      state.photoActive = !state.photoActive;
+      syncBgUI();
+      render();
+      showToast(state.photoActive ? 'Photo back on top 📸' : 'Showing preset background 🎨');
+    });
 
     dropzone.addEventListener('click', () => fileInput.click());
     dropzone.addEventListener('keydown', (e) => {
@@ -1034,6 +1276,7 @@
       if (pcAccentInput) pcAccentInput.value = accent;
       if (pcPrimaryDot) { pcPrimaryDot.style.background = primary; pcPrimaryDot.style.color = primary; }
       if (pcAccentDot) { pcAccentDot.style.background = accent; pcAccentDot.style.color = accent; }
+      if (bgBiasSwatch) bgBiasSwatch.style.background = 'linear-gradient(135deg, ' + primary + ', ' + accent + ')';
       pcThemeBtns.forEach((b) => {
         const on = !!fromTheme && b.dataset.primary.toLowerCase() === primary.toLowerCase() && b.dataset.accent.toLowerCase() === accent.toLowerCase();
         b.classList.toggle('is-active', on);
@@ -1123,6 +1366,8 @@
         state.pos[t] = Object.assign({}, PC_STICKER_DEFAULT[t]);
       });
       state.zoom = 1; state.panX = 0; state.panY = 0;
+      state.bgPreset = 'aurora';
+      state.photoActive = !!state.img;
       zoomInput.value = '100'; zoomVal.textContent = '100%';
       frameBtns.forEach((b) => {
         const on = b.dataset.frame === 'holographic';
@@ -1135,11 +1380,13 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      syncBgUI();
       render();
       showToast('Photocard reset to defaults ↺');
     });
 
     setPcAccent(state.primary, state.accent, true);
+    syncBgUI();
   }
 
   /* =====================================================
@@ -1561,6 +1808,28 @@
         textInput.value = state.text;
         syncPresetActive();
         apply();
+      });
+    });
+
+    // quick-insert symbols — tap to append to the end of the sign text
+    const symbolBtns = $$('#ledSymbols .led-symbol');
+    symbolBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sym = btn.dataset.symbol || btn.textContent;
+        const max = textInput.maxLength > 0 ? textInput.maxLength : 60;
+        let next = (textInput.value || '') + sym;
+        if (next.length > max) {
+          next = next.slice(0, max);
+          const last = next.charCodeAt(next.length - 1);
+          if (last >= 0xd800 && last <= 0xdbff) next = next.slice(0, -1); // never cut an emoji surrogate pair
+          showToast('Sign text is limited to ' + max + ' characters');
+        }
+        textInput.value = next;
+        state.text = next;
+        syncPresetActive();
+        apply();
+        textInput.focus({ preventScroll: true });
+        try { textInput.setSelectionRange(next.length, next.length); } catch (e) { /* ignore */ }
       });
     });
 
